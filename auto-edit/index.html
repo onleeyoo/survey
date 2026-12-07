@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
-<title>편집 자동화 사전 설문</title>
+<title>AI 편집 자동화 사전 설문</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* VOICE: 유정PD가 직접 말 거는 듯한 다정하고 빠른 체크인
@@ -94,7 +94,7 @@ body.sent .foot{display:none}
 </head>
 <body>
 <div class="wrap">
-  <header><img src="https://cdn.imweb.me/thumbnail/20261204/02dd485ab6856.png" alt="공이공이 프로덕션" class="logo"></header>
+  <header><img src="logo.png" alt="공이공이 프로덕션" class="logo"></header>
   <main id="step"></main>
 </div>
 <div class="foot"><div class="in">
@@ -106,6 +106,7 @@ body.sent .foot{display:none}
 {
 const API='https://dmpfjmcxnvslzsjvhmjh.supabase.co/rest/v1/survey_responses',KEY='sb_publishable_b5QV7bNDUPFeE9l0qCDmbg_lu8CW3CD';
 let sent=false,busy=false;
+const PREVIEW=location.hash==='#preview';
 const STATUS3=['준비됨','미팅 전까지 준비','없음'];
 const STEPS=[
 {t:'편집 자동화 컨설팅 사전 설문',intro:true},
@@ -198,7 +199,7 @@ const val=q=>{
 function render(){
   const st=STEPS[cur];let h='';
   document.body.classList.toggle('sent',sent);
-  if(sent){$('step').innerHTML=`<div class="fin"><img src="https://cdn.imweb.me/thumbnail/20261204/02dd485ab6856.png" alt="공이공이 프로덕션" class="flogo"><h1>제출 완료!</h1><p class="lead">${esc(S.name)}님, 꼼꼼하게 적어주셔서 감사해요.<br>답변 보고 미팅 전에 미리 준비해 둘게요.<br>그날 뵙겠습니다 :)</p><p class="lead">유정PD 드림</p></div>`;return}
+  if(sent){$('step').innerHTML=`<div class="fin"><img src="logo.png" alt="공이공이 프로덕션" class="flogo"><h1>제출 완료!</h1><p class="lead">${esc(S.name)}님, 꼼꼼하게 적어주셔서 감사해요.<br>답변 보고 미팅 전에 미리 준비해 둘게요.<br>그날 뵙겠습니다 :)</p><p class="lead">유정PD 드림</p></div>`;return}
   if(st.intro){
     h=`<h1>유정PD의<br>AI 편집 자동화<br>사전 설문</h1><div class="lead"><p>안녕하세요, 유정PD입니다!</p><p>영상 편집 자동화 컨설팅에 함께해 주셔서 감사해요. 반복되는 편집은 자동화로 덜어내고, 그만큼 더 많은 것에 도전하실 수 있도록 도와드리겠습니다 :)</p><p>시작하기 전에 몇 가지 여쭤볼게요. 아는 만큼만 편하게 적어주세요. 10분 정도 걸려요.</p></div>
     <section class="q"><h2 class="ql">성함이나 채널명을 알려주세요<span class="req">필수</span></h2><input type="text" data-t="name" value="${esc(S.name)}" placeholder="예: 홍길동 / 길동TV" autocomplete="name"></section>
@@ -221,7 +222,7 @@ function check(){
   if(st.intro)ok=!!(S.name||'').trim();
   if(st.review)ok=!busy&&!!(S.name||'').trim()&&!!S.c9raw;
   if(st.qs&&st.qs.some(q=>q.id==='c9'))ok=!!S.c9raw;
-  $('next').disabled=!ok;
+  $('next').disabled=!(ok||PREVIEW);
 }
 function rerender(){const y=scrollY;render();scrollTo(0,y)}
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)};
@@ -244,7 +245,9 @@ document.addEventListener('input',e=>{const k=e.target.dataset.t;if(k){S[k]=e.ta
 document.addEventListener('change',e=>{const k=e.target.dataset.c;if(k){S[k]=e.target.checked;save()}});
 $('next').addEventListener('click',()=>STEPS[cur].review?submit():go(cur+1));
 async function submit(){
-  if(busy)return;busy=true;render();
+  if(busy)return;
+  if(PREVIEW){sent=true;render();scrollTo(0,0);return}
+  busy=true;render();
   const answers=STEPS.filter(s=>s.qs).map((s,i)=>({t:(i+1)+'. '+s.t,items:s.qs.filter(q=>!q.when||q.when(S)).map(q=>({q:q.l,a:val(q)}))}));
   const summary=answers.map(x=>'■ '+x.t+'\n'+x.items.filter(y=>y.a).map(y=>'- '+y.q+'\n  '+y.a.replace(/\n/g,'\n  ')).join('\n')).join('\n\n');
   try{
