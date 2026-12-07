@@ -12,7 +12,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#fff;color:var(--ink);font:15px/1.6 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all}
 .top{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line);font-weight:800}
-.top svg{width:52px;height:20px}.top .sp{flex:1}
+.tlogo{height:16px;width:auto}.paper .logo{height:16px;width:auto;margin-bottom:12px;display:block}.top .sp{flex:1}
 button,input{font:inherit}
 .btn{border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;background:var(--card);color:var(--ink);min-height:42px}
 .btn.pri{background:var(--blue)}.btn.dark{background:var(--ink);color:#fff}.btn.del{color:#c0365a}
@@ -33,7 +33,7 @@ button,input{font:inherit}
 .paper .hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--ink);padding-bottom:16px;margin-bottom:8px}
 .paper h1{font-size:28px;margin:0;line-height:1.2}
 .paper .meta{text-align:right;color:var(--sub);font-size:13px}
-.paper .logo{width:64px;height:24px}
+
 .paper h2{font-size:17px;margin:28px 0 8px;padding:6px 12px;background:#eef2ff;border-left:5px solid var(--blue);break-after:avoid}
 .qa{padding:10px 2px;border-bottom:1px solid var(--line);break-inside:avoid}
 .qa dt{font-weight:700;font-size:14px}
@@ -47,7 +47,7 @@ button,input{font:inherit}
 </style>
 </head>
 <body>
-<div class="top"><svg viewBox="0 0 116 44" aria-hidden="true"><circle cx="20" cy="22" r="18" fill="#8dafff"/><path d="M30 4 62 22 30 40Z" fill="#f4a9ff" opacity=".85"/><circle cx="66" cy="22" r="18" fill="#8dafff"/><path d="M76 4 108 22 76 40Z" fill="#f4a9ff" opacity=".85"/></svg>사전 설문 응답<span class="sp"></span><button class="btn" id="out" hidden>로그아웃</button></div>
+<div class="top"><img src="https://cdn.imweb.me/thumbnail/20261204/02dd485ab6856.png" alt="공이공이 프로덕션" class="tlogo">사전 설문 응답<span class="sp"></span><button class="btn" id="out" hidden>로그아웃</button></div>
 <main id="root"></main>
 <div class="modal" id="modal"><div><b id="mtxt"></b><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="mno">취소</button><button class="btn dark" id="myes">삭제</button></div></div></div>
 <script>
@@ -55,7 +55,7 @@ button,input{font:inherit}
 const URL_='https://dmpfjmcxnvslzsjvhmjh.supabase.co',KEY='sb_publishable_b5QV7bNDUPFeE9l0qCDmbg_lu8CW3CD';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LOGO=document.querySelector('.top svg').outerHTML.replace('aria-hidden','class="logo" aria-hidden');
+const LOGO='<img src="https://cdn.imweb.me/thumbnail/20261204/02dd485ab6856.png" alt="" class="logo">';
 let tok=null,rows=[],sel=null;
 try{tok=JSON.parse(localStorage.getItem('sv0202_tok')||'null')}catch(e){}
 const keep=t=>{tok=t;try{t?localStorage.setItem('sv0202_tok',JSON.stringify(t)):localStorage.removeItem('sv0202_tok')}catch(e){}};
