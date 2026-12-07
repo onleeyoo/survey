@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8dafff">
+<title>편집 자동화 사전 설문</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE: 유정PD가 직접 말 거는 듯한 다정하고 빠른 체크인
+   IDEA: 앱 예약 화면처럼 한 화면에 한 묶음, 탭해서 고르는 칩
+   PICTURE: 공이공이 로고(원+재생 삼각형)와 큰 칩들이 곧 화면
+   COLOUR and TYPE: 흰 바탕, 로고 블루 #8DAFFF 칩, 선택은 검정+핑크 체크 / Pretendard 800
+   LAYOUT: 560px 한 칸, 하단 고정 버튼+진행 대시 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121217);--ink:light-dark(#131316,#f3f3f6);--sub:light-dark(#5d5f6b,#a9abb8);
+--blue:#8dafff;--pink:#f4a9ff;--chip:light-dark(#e4ebff,#252c45);--chipink:light-dark(#1d2a55,#dfe6ff);
+--line:light-dark(#e6e7ee,#2a2b35);--card:light-dark(#f6f7fb,#1a1b22);--sel:light-dark(#131316,#f3f3f6);--selink:light-dark(#fff,#131316);
+--warn:light-dark(#fdeaff,#3a2340)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.wrap{max-width:480px;margin:0 auto;padding:20px 20px 170px}
+header{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;color:var(--sub)}
+header svg{width:58px;height:22px}
+.sec{margin:38px 0 6px;font-size:14px;font-weight:700;color:var(--sub)}
+h1{font-size:clamp(30px,8vw,40px);line-height:1.12;font-weight:800;letter-spacing:-.02em;margin:8px 0 14px;text-wrap:balance}
+.lead{color:var(--sub);margin:0 0 8px}
+.lead p{margin:0 0 10px}
+.note{background:var(--card);border-radius:18px;padding:16px 18px;color:var(--sub);font-size:15px;margin:18px 0 4px}
+.note b{color:var(--ink)}
+.q{padding:26px 0 6px;border-top:1px solid var(--line);margin-top:22px}
+.q:first-of-type{border-top:0}
+.ql{font-size:19px;font-weight:800;line-height:1.35;margin:0 0 6px;letter-spacing:-.01em}
+.ql .n{color:var(--blue);margin-right:6px}
+.req{color:#e0569b;font-size:14px;margin-left:4px;white-space:nowrap}
+.hint{color:var(--sub);font-size:14.5px;margin:0 0 14px;white-space:pre-line}
+.sub{font-size:15px;font-weight:700;margin:18px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{appearance:none;border:0;min-height:46px;padding:10px 18px;border-radius:999px;background:var(--chip);color:var(--chipink);font:700 16px/1.2 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .12s}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--sel);color:var(--selink)}
+.chip .ck{width:20px;height:20px;border-radius:50%;background:var(--pink);display:none;place-items:center;flex:none}
+.chip.on .ck{display:grid}
+.chip .num{width:24px;height:24px;border-radius:50%;background:var(--pink);color:#131316;display:grid;place-items:center;font-size:13px;flex:none}
+.flow{margin:12px 0 0;font-weight:700;font-size:15px;color:var(--ink);min-height:24px}
+.flow:empty::before{content:"눌러서 순서를 만들어 주세요";color:var(--sub);font-weight:500}
+.mini{appearance:none;border:0;background:none;color:var(--sub);font:600 14px inherit;text-decoration:underline;cursor:pointer;padding:8px 0;min-height:44px}
+input[type=text],input[type=url],textarea{width:100%;font:16px/1.5 inherit;color:var(--ink);background:var(--card);border:1.5px solid transparent;border-radius:16px;padding:13px 16px;outline:none}
+textarea{min-height:104px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--blue)}
+.etc{margin-top:10px}
+.rows{display:grid;gap:10px}
+.row{background:var(--card);border-radius:18px;padding:14px 16px;display:grid;gap:10px}
+.row .rl{font-weight:800}
+.row .rl small{font-weight:600;color:var(--sub);margin-left:6px}
+.row .chip{min-height:44px;padding:8px 14px;font-size:15px;background:var(--bg)}
+.row .chip.on{background:var(--sel)}
+.warn{background:var(--warn);border-radius:14px;padding:12px 16px;font-size:14.5px;margin-top:12px}
+.link{display:grid;gap:8px;margin-bottom:14px}
+.checks{display:grid;gap:8px;margin-top:14px}
+.check{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 16px;min-height:52px;cursor:pointer;font-weight:600}
+.check input{width:22px;height:22px;accent-color:#131316;flex:none}
+.review{display:grid;gap:14px;margin-top:20px}
+.rv{background:var(--card);border-radius:18px;padding:16px 18px}
+.rv h3{margin:0 0 8px;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rv dl{margin:0;font-size:14.5px}
+.rv dt{color:var(--sub);margin-top:8px}
+.rv dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.done{display:grid;gap:10px;margin-top:22px}
+.big{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:999px;font:800 18px inherit;border:0;cursor:pointer;text-decoration:none}
+.big.pri{background:var(--blue);color:#131316}
+.big.alt{background:var(--sel);color:var(--selink)}
+.foot{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 26%);padding:30px 20px calc(16px + env(safe-area-inset-bottom))}
+.foot .in{max-width:480px;margin:0 auto;display:grid;gap:12px}
+.btns{display:flex;gap:10px}
+.btns .back{flex:0 0 96px;background:var(--card);color:var(--ink)}
+.btns .next{flex:1}
+.big:disabled{background:light-dark(#e8eeff,#23293d);color:light-dark(#a3acc6,#5d6683);cursor:default}
+.dash{display:flex;gap:10px;justify-content:center}
+.dash i{width:22px;height:4px;border-radius:4px;background:var(--line)}
+.dash i.on{background:var(--ink)}
+.fin{text-align:center;padding-top:16vh}.fin svg{width:120px;height:46px;margin-bottom:18px}
+body.sent .foot{display:none}
+@media(min-width:700px){html{background:#8dafff}body{max-width:430px;margin:32px auto;border-radius:36px;min-height:calc(100vh - 64px);box-shadow:0 30px 80px #2a2f5a55}.foot{left:50%;right:auto;width:430px;transform:translateX(-50%);bottom:32px;border-radius:0 0 36px 36px}}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--sel);color:var(--selink);padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+#step{animation:in .28s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){#step{animation:none}.chip{transition:none}}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg viewBox="0 0 116 44" aria-hidden="true"><circle cx="20" cy="22" r="18" fill="#8dafff"/><path d="M30 4 62 22 30 40Z" fill="#f4a9ff" opacity=".85"/><circle cx="66" cy="22" r="18" fill="#8dafff"/><path d="M76 4 108 22 76 40Z" fill="#f4a9ff" opacity=".85"/></svg>
+    공이공이 프로덕션
+  </header>
+  <main id="step"></main>
+</div>
+<div class="foot"><div class="in">
+  <div class="btns"><button class="big back" id="back" type="button">이전</button><button class="big pri next" id="next" type="button">시작하기</button></div>
+  <div class="dash" id="dash"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const API='https://dmpfjmcxnvslzsjvhmjh.supabase.co/rest/v1/survey_responses',KEY='sb_publishable_b5QV7bNDUPFeE9l0qCDmbg_lu8CW3CD';
+let sent=false,busy=false;
+const STATUS3=['준비됨','미팅 전까지 준비','없음'];
+const STEPS=[
+{t:'편집 자동화 컨설팅 사전 설문',intro:true},
+{t:'자동화, 어디까지 해보셨나요?',qs:[
+ {id:'a1',type:'multi',l:'AI는 어디까지 써보셨나요?',h:'해당하는 걸 모두 골라주세요',o:['채팅','문서 제작','영상편집','바이브코딩','아예 처음이다'],only:'아예 처음이다',etc:1},
+ {id:'a2',type:'long',l:'이전에 영상편집 자동화를 시도해 보신 적이 있다면 어디까지 됐는지 궁금해요.',when:s=>!(s.a1||[]).includes('아예 처음이다')},
+ {id:'a3',type:'long',l:'해보면서 아쉬웠거나 막혔던 부분이 있나요?',when:s=>!(s.a1||[]).includes('아예 처음이다')},
+ {id:'a4',type:'multi',l:'자동화됐으면 좋겠다 싶은 작업은 다 체크해 주세요',o:['컷편집 (NG, 말 없는 구간)','말자막','포인트 자막 · 타이틀','그래픽 제작 · 디자인','간단한 모션그래픽','효과음 · BGM 넣기','색보정','자막 맞춤법 검사','쇼츠 · 릴스로 바꾸기','제목 · 설명 · 태그 쓰기'],etc:1},
+ {id:'a5',type:'long',l:"반대로 자동화가 돼도 '이건 내가 직접 할래' 하는 부분이 있을까요?",h:'최종 검수나 특정 연출 같은 거요'}]},
+{t:'현재 영상 제작 방식',qs:[
+ {id:'b1',type:'group',l:'촬영본은 어떤 형태인가요?',parts:[
+  {id:'b1cam',l:'카메라',o:['1대','2대','3대 이상']},
+  {id:'b1len',l:'한 번 찍을 때 원본 분량',o:['30분 이하','1시간 정도','2~3시간','그 이상'],etc:1},
+  {id:'b1kind',l:'영상 성격',o:['나레이션 위주','화면 위주','반반']}]},
+ {id:'b2',type:'order',l:'촬영부터 업로드까지 보통 어떤 순서로 진행하세요?',h:'하는 순서대로 눌러주세요. 없는 단계는 안 눌러도 돼요',o:['기획','대본','촬영','가편','피드백','종편','썸네일','업로드']},
+ {id:'b2who',type:'single',l:'편집은 누가 하세요?',o:['제가 직접 해요','편집자님이 따로 있어요']},
+ {id:'b2how',type:'long',l:'편집자님과는 어떻게 주고받으세요?',h:'파일 전달 방식, 피드백 주는 방법 같은 거요',when:s=>s.b2who==='편집자님이 따로 있어요'},
+ {id:'b3',type:'order',l:'편집은 어떤 순서로 하세요?',h:'하는 순서대로 눌러주세요',o:['컷편집','말자막','포인트 자막','그래픽','BGM','효과음','색보정'],etc:1},
+ {id:'b4',type:'multi',l:'편집할 때 주로 쓰는 툴이 뭐예요?',o:['프리미어','캡컷','애프터이펙트','일러스트레이터','포토샵','다빈치 리졸브'],etc:1},
+ {id:'b5',type:'single',l:'영상 하나 편집하는 데 보통 얼마나 걸리나요?',o:['반나절','하루','2~3일','일주일 이상'],etc:1},
+ {id:'b6',type:'long',l:"편집할 때 '이건 꼭 지킨다!' 하는 규칙이 있다면 알려주세요.",h:'예: 자막 위치, 컷 호흡, 쓰면 안 되는 표현, 맞춤법 등'}]},
+{t:'미팅 전에 준비해 두셔야 하는 것들',nonum:1,desc:"유정PD의 영상 편집 자동화 컨설팅은 버튼 한 번 누르면 끝나는 '딸깍'이 아니라, <b>실무에서 바로 쓸 수 있는 방법</b>으로 알려드려요.<br><br>지금까지 만들어 오신 영상의 일관성은 그대로 지키면서 자동화하는 방법이라, <b>기존에 작업하셨던 영상의 프로젝트 파일과 소스가 꼭 필요해요.</b>",qs:[
+ {id:'c1',type:'multi',l:'사용할 AI 프로그램',o:['클로드','GPT'],h:'클로드는 Pro, GPT는 Plus 플랜 이상 준비가 필요해요',checks:[['c1plan','플랜 준비 완료 (클로드 Pro / GPT Plus 이상)'],['c1app','데스크톱 앱 설치 완료']]},
+ {id:'c2',type:'single',l:'사용하시는 편집툴',h:'메인으로 사용할 프로그램을 선택해 주세요',o:['프리미어','캡컷']},
+ {id:'c3',type:'single',l:'자동화 연결할 PC 운영체제',o:['맥','윈도우']},
+ {id:'c4',type:'links',l:'자동화하고 싶은 내 대표 영상 링크',h:"지금까지 작업한 영상 중에 '이런 영상을 자동화하고 싶다' 싶은 대표 영상 1~2개를 보내주세요",max:2},
+ {id:'c5',type:'links',l:'따라하고 싶은 다른 채널 레퍼런스 링크',h:'이런 느낌으로 만들고 싶다 싶은 영상이 있으면 보내주세요',max:3,memo:'어떤 점이 좋았는지 적어주세요'},
+ {id:'c6',type:'status',l:'기존에 편집해둔 영상',h:"기존 편집 스타일을 그대로 유지하면서 편집하는 방식으로 진행해요.\n'이 스타일은 꼭 유지하고 싶다' 싶은 대표 영상 1~2편의 프로젝트 파일과, 거기 쓴 소스(영상 원본, 이미지, 그래픽)를 한 폴더에 같이 넣어주세요.",rows:[['c6p','프로젝트 파일','1~2개'],['c6s','소스 폴더'],['c6f','완성본 영상','2~3개'],['c6font','자막 폰트'],['c6m','자막 템플릿 · MOGRT']]},
+ {id:'c7',type:'text',l:'자주 쓰는 효과음 사이트',h:'폴더에 따로 모아두셨으면 그렇다고 적어주셔도 돼요'},
+ {id:'c8',type:'text',l:'자주 쓰는 BGM 사이트',h:'폴더에 따로 모아두셨으면 그렇다고 적어주셔도 돼요'},
+ {id:'c9',type:'status',l:'같이 만들어 볼 새 영상',req:1,h:'아직 편집 안 한 촬영 원본으로 컨설팅 당일에 직접 돌려볼 거예요. 최종본 기준 1~5분 분량을 추천해요.',rows:[['c9raw','촬영 원본','1편 · 필수',['준비됨','미팅 전까지 준비']],['c9plan','구성안 · 대본']]},
+ {id:'c9memo',type:'long',l:'꼭 넣고 싶은 장면이 있다면 적어주세요',h:'구성안이 없어도 괜찮아요. 생각나는 만큼만요'}]},
+{t:'마지막 고민 및 계획',qs:[
+ {id:'d1',type:'long',l:'요즘 채널 운영하면서 제일 고민되는 게 어떤 부분인가요?'},
+ {id:'d2',type:'multi',l:'자동화로 시간이 남으면 어디에 쓰고 싶으세요?',o:['업로드 편수 늘리기','본업 집중','퀄리티 올리기','새 콘텐츠 도전','좀 쉬기'],etc:1},
+ {id:'d3',type:'long',l:'앞으로 늘리거나 새로 해보고 싶은 콘텐츠가 있으세요?',h:'알려주시면 그쪽에도 쓸 수 있게 같이 봐드릴게요'},
+ {id:'d4',type:'long',l:"컨설팅 끝났을 때 '이것만큼은 꼭 되어 있었으면!' 하는 게 하나 있다면요?"},
+ {id:'d5',type:'long',l:'그 외에 미리 알려주실 거나 궁금한 거 있으면 편하게 적어주세요'}]},
+{t:'답변 확인',review:true}];
+
+let S={},cur=0;
+try{const d=JSON.parse(localStorage.getItem('qz0202')||'null');if(d){S=d.S||{};cur=Math.min(d.cur||0,STEPS.length-1)}}catch(e){}
+const save=()=>{if(sent)return;try{localStorage.setItem('qz0202',JSON.stringify({S,cur}))}catch(e){}};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const CK='<span class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2 5 8.6 9.6 3.6" fill="none" stroke="#131316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+const chip=(k,v,on,mode)=>`<button type="button" class="chip${on?' on':''}" data-k="${k}" data-v="${esc(v)}" data-m="${mode}" aria-pressed="${on}">${CK}${esc(v)}</button>`;
+const etcBox=k=>`<input type="text" class="etc" data-t="${k}_etc" placeholder="기타 (직접 입력)" value="${esc(S[k+'_etc'])}">`;
+
+function qHTML(q){
+  if(q.when&&!q.when(S))return '';
+  const h=q.h?`<p class="hint">${esc(q.h)}</p>`:'';
+  let b='';
+  if(q.type==='multi'||q.type==='single'){
+    const sel=q.type==='multi'?(S[q.id]||[]):[S[q.id]];
+    b=`<div class="chips">${q.o.map(v=>chip(q.id,v,sel.includes(v),q.type)).join('')}</div>${q.etc?etcBox(q.id):''}`;
+    if(q.checks)b+=`<div class="checks">${q.checks.map(([k,t])=>`<label class="check"><input type="checkbox" data-c="${k}"${S[k]?' checked':''}>${esc(t)}</label>`).join('')}</div>`;
+  }else if(q.type==='group'){
+    b=q.parts.map(p=>`<div class="sub">${esc(p.l)}</div><div class="chips">${p.o.map(v=>chip(p.id,v,S[p.id]===v,'single')).join('')}</div>${p.etc?etcBox(p.id):''}`).join('');
+  }else if(q.type==='order'){
+    const ord=S[q.id]||[];
+    b=`<div class="chips">${q.o.map(v=>{const i=ord.indexOf(v);return `<button type="button" class="chip${i>=0?' on':''}" data-k="${q.id}" data-v="${esc(v)}" data-m="order">${i>=0?`<span class="num">${i+1}</span>`:''}${esc(v)}</button>`}).join('')}</div>
+    <p class="flow">${ord.map(esc).join(' → ')}</p>${ord.length?`<button type="button" class="mini" data-reset="${q.id}">처음부터 다시 누르기</button>`:''}${q.etc?etcBox(q.id):''}`;
+  }else if(q.type==='text'){
+    b=`<input type="text" data-t="${q.id}" value="${esc(S[q.id])}" placeholder="여기에 적어주세요">`;
+  }else if(q.type==='long'){
+    b=`<textarea data-t="${q.id}" placeholder="편하게 적어주세요">${esc(S[q.id])}</textarea>`;
+  }else if(q.type==='links'){
+    const n=Math.max(1,S[q.id+'_n']||1);
+    for(let i=0;i<n;i++)b+=`<div class="link"><input type="url" inputmode="url" data-t="${q.id}_${i}" placeholder="https://" value="${esc(S[q.id+'_'+i])}">${q.memo?`<input type="text" data-t="${q.id}_${i}m" placeholder="${esc(q.memo)}" value="${esc(S[q.id+'_'+i+'m'])}">`:''}</div>`;
+    if(n<q.max)b+=`<button type="button" class="mini" data-more="${q.id}">+ 링크 하나 더</button>`;
+  }else if(q.type==='status'){
+    b=`<div class="rows">${q.rows.map(([k,t,sm,cols])=>`<div class="row"><div class="rl">${esc(t)}${sm?`<small>${esc(sm)}</small>`:''}</div><div class="chips">${(cols||STATUS3).map(v=>chip(k,v,S[k]===v,'single')).join('')}</div></div>`).join('')}</div>`;
+    if(q.id==='c6'&&S.c6p==='없음'&&S.c6f!=='준비됨'&&S.c6f!=='미팅 전까지 준비')b+=`<div class="warn">프로젝트 파일이 없으면 <b>완성본 영상</b>이 꼭 필요해요. 완성본만 있어도 스타일을 읽어서 맞춰드릴 수 있어요.</div>`;
+  }
+  return `<section class="q"><h2 class="ql">${q.num?`<span class="n">Q${q.num}</span>`:''}${esc(q.l)}${q.req?'<span class="req">필수</span>':''}</h2>${h}${b}</section>`;
+}
+
+const val=q=>{
+  const add=(x,k)=>[x,S[k+'_etc']].filter(Boolean).join(', ');
+  if(q.type==='multi')return add((S[q.id]||[]).join(', '),q.id)+(q.checks?q.checks.filter(([k])=>S[k]).map(([,t])=>'\n✔ '+t).join(''):'');
+  if(q.type==='single')return add(S[q.id]||'',q.id);
+  if(q.type==='order')return add((S[q.id]||[]).join(' → '),q.id);
+  if(q.type==='group')return q.parts.map(p=>{const v=add(S[p.id]||'',p.id);return v?p.l+': '+v:''}).filter(Boolean).join('\n');
+  if(q.type==='links'){let o=[];for(let i=0;i<(S[q.id+'_n']||1);i++){const u=S[q.id+'_'+i],m=S[q.id+'_'+i+'m'];if(u||m)o.push((u||'')+(m?' ('+m+')':''))}return o.join('\n')}
+  if(q.type==='status')return q.rows.map(([k,t])=>S[k]?t+': '+S[k]:'').filter(Boolean).join('\n');
+  return S[q.id]||'';
+};
+
+function render(){
+  const st=STEPS[cur];let h='';
+  document.body.classList.toggle('sent',sent);
+  if(sent){$('step').innerHTML=`<div class="fin"><svg viewBox="0 0 116 44" aria-hidden="true"><circle cx="20" cy="22" r="18" fill="#8dafff"/><path d="M30 4 62 22 30 40Z" fill="#f4a9ff" opacity=".85"/><circle cx="66" cy="22" r="18" fill="#8dafff"/><path d="M76 4 108 22 76 40Z" fill="#f4a9ff" opacity=".85"/></svg><h1>제출 완료!</h1><p class="lead">${esc(S.name)}님, 꼼꼼하게 적어주셔서 감사해요.<br>답변 보고 미팅 전에 미리 준비해 둘게요.<br>그날 뵙겠습니다 :)</p><p class="lead">유정PD 드림</p></div>`;return}
+  if(st.intro){
+    h=`<h1>편집 자동화<br>사전 설문</h1><div class="lead"><p>안녕하세요, 유정PD입니다!</p><p>영상 편집 자동화 컨설팅에 함께해 주셔서 감사해요. 반복되는 편집은 자동화로 덜어내고, 그만큼 더 많은 것에 도전하실 수 있도록 도와드리겠습니다 :)</p><p>시작하기 전에 몇 가지 여쭤볼게요. 아는 만큼만 편하게 적어주세요. 10분 정도 걸려요.</p></div>
+    <section class="q"><h2 class="ql">성함이나 채널명을 알려주세요<span class="req">필수</span></h2><input type="text" data-t="name" value="${esc(S.name)}" placeholder="예: 홍길동 / 길동TV" autocomplete="name"></section>
+    <div class="note">적다가 창을 닫아도 이 기기에 저장돼서, 다시 열면 이어서 쓸 수 있어요.</div>`;
+  }else if(st.review){
+    h=`<p class="sec">마지막 단계</p><h1>이대로 보낼까요?</h1><p class="lead">고칠 게 있으면 '수정'을 눌러주세요. 다 됐으면 아래 '제출하기'를 눌러주세요.</p><div class="review">${STEPS.map((s,i)=>s.qs?`<div class="rv"><h3>${i}. ${esc(s.t)}<button type="button" class="mini" data-go="${i}">수정</button></h3><dl>${s.qs.filter(q=>!q.when||q.when(S)).map(q=>{const v=val(q);return v?`<dt>${esc(q.l)}</dt><dd>${esc(v)}</dd>`:''}).join('')||'<dd>아직 답한 게 없어요</dd>'}</dl></div>`:'').join('')}</div>
+    <p class="hint" id="err" style="text-align:center;margin-top:18px"></p>`;
+  }else{
+    let n=0;st.qs.forEach(q=>{q.num=st.nonum?0:++n});
+    h=`<p class="sec">${cur} / ${STEPS.length-2}</p><h1>${cur}. ${esc(st.t)}</h1>${st.desc?`<div class="note">${st.desc}</div>`:''}${st.qs.map(qHTML).join('')}`;
+  }
+  $('step').innerHTML=h;
+  $('back').style.display=cur?'':'none';
+  $('next').textContent=cur===0?'시작하기':st.review?(busy?'보내는 중…':'제출하기'):cur===STEPS.length-2?'답변 확인하기':'다음';
+  $('dash').innerHTML=STEPS.slice(0,-1).map((_,i)=>`<i class="${i===Math.min(cur,STEPS.length-2)?'on':''}"></i>`).join('');
+  check();save();
+}
+function check(){
+  const st=STEPS[cur];let ok=true;
+  if(st.intro)ok=!!(S.name||'').trim();
+  if(st.review)ok=!busy&&!!(S.name||'').trim()&&!!S.c9raw;
+  if(st.qs&&st.qs.some(q=>q.id==='c9'))ok=!!S.c9raw;
+  $('next').disabled=!ok;
+}
+function rerender(){const y=scrollY;render();scrollTo(0,y)}
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)};
+function go(i){cur=i;render();scrollTo(0,0)}
+
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.chip');
+  if(c){const k=c.dataset.k,v=c.dataset.v,m=c.dataset.m;
+    if(m==='single')S[k]=S[k]===v?'':v;
+    else if(m==='multi'){let a=S[k]||[];const q=STEPS.flatMap(s=>s.qs||[]).find(q=>q.id===k);
+      if(a.includes(v))a=a.filter(x=>x!==v);else{a=q&&q.only?(v===q.only?[v]:a.filter(x=>x!==q.only)):a;a=[...a,v]}S[k]=a}
+    else if(m==='order'){const a=S[k]||[];S[k]=a.includes(v)?a.filter(x=>x!==v):[...a,v]}
+    rerender();return}
+  const t=e.target;
+  if(t.dataset.reset){S[t.dataset.reset]=[];rerender()}
+  else if(t.dataset.more){S[t.dataset.more+'_n']=(S[t.dataset.more+'_n']||1)+1;rerender()}
+  else if(t.dataset.go)go(+t.dataset.go);
+});
+document.addEventListener('input',e=>{const k=e.target.dataset.t;if(k){S[k]=e.target.value;check();save()}});
+document.addEventListener('change',e=>{const k=e.target.dataset.c;if(k){S[k]=e.target.checked;save()}});
+$('next').addEventListener('click',()=>STEPS[cur].review?submit():go(cur+1));
+async function submit(){
+  if(busy)return;busy=true;render();
+  const answers=STEPS.filter(s=>s.qs).map((s,i)=>({t:(i+1)+'. '+s.t,items:s.qs.filter(q=>!q.when||q.when(S)).map(q=>({q:q.l,a:val(q)}))}));
+  const summary=answers.map(x=>'■ '+x.t+'\n'+x.items.filter(y=>y.a).map(y=>'- '+y.q+'\n  '+y.a.replace(/\n/g,'\n  ')).join('\n')).join('\n\n');
+  try{
+    const r=await fetch(API,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:S.name.trim().slice(0,100),answers,summary})});
+    if(!r.ok)throw new Error(r.status);
+    sent=true;busy=false;try{localStorage.removeItem('qz0202')}catch(e){}
+    try{localStorage.setItem('qz0202_done',S.name)}catch(e){}
+    render();scrollTo(0,0);
+  }catch(e){busy=false;render();$('err').textContent='전송이 안 됐어요. 인터넷 연결을 확인하고 다시 눌러주세요.'}
+}
+$('back').addEventListener('click',()=>go(Math.max(0,cur-1)));
+render();
+}
+</script>
+</body>
+</html>

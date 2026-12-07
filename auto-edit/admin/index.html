@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>사전 설문 응답</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#131316;--sub:#666a78;--line:#e6e7ee;--card:#f6f7fb;--blue:#8dafff;--pink:#f4a9ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.6 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all}
+.top{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line);font-weight:800}
+.top svg{width:52px;height:20px}.top .sp{flex:1}
+button,input{font:inherit}
+.btn{border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;background:var(--card);color:var(--ink);min-height:42px}
+.btn.pri{background:var(--blue)}.btn.dark{background:var(--ink);color:#fff}.btn.del{color:#c0365a}
+.login{max-width:360px;margin:12vh auto;padding:0 20px;display:grid;gap:12px}
+.login h1{font-size:28px;margin:0 0 6px}
+.login input{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px}
+.err{color:#c0365a;font-size:14px;min-height:20px}
+.app{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 69px)}
+.list{border-right:1px solid var(--line);overflow:auto;max-height:calc(100vh - 69px)}
+.item{display:block;width:100%;text-align:left;border:0;background:none;padding:14px 20px;border-bottom:1px solid var(--line);cursor:pointer}
+.item b{display:block;font-size:16px}.item small{color:var(--sub)}
+.item.on{background:var(--card);box-shadow:inset 4px 0 var(--pink)}
+.empty{padding:40px 20px;color:var(--sub)}
+.view{padding:28px;overflow:auto;max-height:calc(100vh - 69px);background:#f0f1f6}
+.tools{display:flex;gap:8px;flex-wrap:wrap;max-width:794px;margin:0 auto 16px}
+.tools .sp{flex:1}
+.paper{background:#fff;max-width:794px;margin:0 auto;padding:56px 60px;box-shadow:0 8px 30px #0001}
+.paper .hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--ink);padding-bottom:16px;margin-bottom:8px}
+.paper h1{font-size:28px;margin:0;line-height:1.2}
+.paper .meta{text-align:right;color:var(--sub);font-size:13px}
+.paper .logo{width:64px;height:24px}
+.paper h2{font-size:17px;margin:28px 0 8px;padding:6px 12px;background:#eef2ff;border-left:5px solid var(--blue);break-after:avoid}
+.qa{padding:10px 2px;border-bottom:1px solid var(--line);break-inside:avoid}
+.qa dt{font-weight:700;font-size:14px}
+.qa dd{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#26272e}
+.qa dd.no{color:#b3b5c0}
+.modal{position:fixed;inset:0;background:#0006;display:none;place-items:center}
+.modal.show{display:grid}
+.modal div{background:#fff;border-radius:20px;padding:24px;max-width:340px;display:grid;gap:14px}
+@media(max-width:760px){.app{grid-template-columns:1fr}.list{max-height:none;border-right:0}.view{padding:12px;max-height:none}.paper{padding:28px 22px}.app.detail .list{display:none}.app:not(.detail) .view{display:none}}
+@media print{@page{size:A4;margin:14mm}body{background:#fff}.top,.list,.tools,.modal{display:none!important}.app{display:block}.view{padding:0;max-height:none;overflow:visible;background:#fff}.paper{box-shadow:none;padding:0;max-width:none}.app:not(.detail) .view{display:block}}
+</style>
+</head>
+<body>
+<div class="top"><svg viewBox="0 0 116 44" aria-hidden="true"><circle cx="20" cy="22" r="18" fill="#8dafff"/><path d="M30 4 62 22 30 40Z" fill="#f4a9ff" opacity=".85"/><circle cx="66" cy="22" r="18" fill="#8dafff"/><path d="M76 4 108 22 76 40Z" fill="#f4a9ff" opacity=".85"/></svg>사전 설문 응답<span class="sp"></span><button class="btn" id="out" hidden>로그아웃</button></div>
+<main id="root"></main>
+<div class="modal" id="modal"><div><b id="mtxt"></b><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="mno">취소</button><button class="btn dark" id="myes">삭제</button></div></div></div>
+<script>
+{
+const URL_='https://dmpfjmcxnvslzsjvhmjh.supabase.co',KEY='sb_publishable_b5QV7bNDUPFeE9l0qCDmbg_lu8CW3CD';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LOGO=document.querySelector('.top svg').outerHTML.replace('aria-hidden','class="logo" aria-hidden');
+let tok=null,rows=[],sel=null;
+try{tok=JSON.parse(localStorage.getItem('sv0202_tok')||'null')}catch(e){}
+const keep=t=>{tok=t;try{t?localStorage.setItem('sv0202_tok',JSON.stringify(t)):localStorage.removeItem('sv0202_tok')}catch(e){}};
+async function auth(body,grant){
+  const r=await fetch(`${URL_}/auth/v1/token?grant_type=${grant}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('auth');const j=await r.json();keep({a:j.access_token,r:j.refresh_token});
+}
+async function api(path,opt={}){
+  for(let i=0;i<2;i++){
+    const r=await fetch(URL_+'/rest/v1/'+path,{...opt,headers:{apikey:KEY,Authorization:'Bearer '+tok.a,'Content-Type':'application/json',...(opt.headers||{})}});
+    if(r.status===401&&i===0&&tok.r){try{await auth({refresh_token:tok.r},'refresh_token');continue}catch(e){}}
+    if(!r.ok)throw new Error(r.status);return r.status===204?null:r.json();
+  }
+}
+const fmt=d=>{const x=new Date(d);return `${x.getFullYear()}.${String(x.getMonth()+1).padStart(2,'0')}.${String(x.getDate()).padStart(2,'0')} ${String(x.getHours()).padStart(2,'0')}:${String(x.getMinutes()).padStart(2,'0')}`};
+
+function loginView(msg=''){
+  $('out').hidden=true;
+  $('root').innerHTML=`<form class="login" id="lf"><h1>응답 보기</h1><p style="margin:0;color:var(--sub)">0202 데스크와 같은 계정으로 로그인해 주세요.</p><input type="email" id="em" placeholder="이메일" autocomplete="username" required><input type="password" id="pw" placeholder="비밀번호" autocomplete="current-password" required><button class="btn dark" type="submit">로그인</button><p class="err">${esc(msg)}</p></form>`;
+  $('lf').addEventListener('submit',async e=>{e.preventDefault();try{await auth({email:$('em').value,password:$('pw').value},'password');load()}catch(err){loginView('이메일이나 비밀번호를 다시 확인해 주세요.')}});
+}
+async function load(){
+  if(!tok)return loginView();
+  $('out').hidden=false;
+  $('root').innerHTML='<p class="empty">불러오는 중…</p>';
+  try{rows=await api('survey_responses?select=id,created_at,name,answers&order=created_at.desc')}catch(e){keep(null);return loginView('다시 로그인해 주세요.')}
+  if(!rows.length){$('root').innerHTML='<p class="empty">아직 들어온 응답이 없어요. 설문 링크를 보내면 여기에 사람별로 쌓여요.</p>';return}
+  const h=location.hash.slice(1);sel=rows.find(r=>r.id===h)?h:(innerWidth>760?rows[0].id:null);draw();
+}
+function draw(){
+  const r=rows.find(x=>x.id===sel);
+  $('root').innerHTML=`<div class="app${r?' detail':''}"><nav class="list">${rows.map(x=>`<button class="item${x.id===sel?' on':''}" data-id="${x.id}"><b>${esc(x.name)}</b><small>${fmt(x.created_at)}</small></button>`).join('')}</nav>
+  <section class="view">${r?`<div class="tools"><button class="btn" id="bk">← 목록</button><span class="sp"></span><button class="btn del" id="del">삭제</button><button class="btn pri" id="pdf">PDF로 저장</button></div>
+  <article class="paper"><div class="hd"><div>${LOGO}<h1>${esc(r.name)}님 사전 설문</h1></div><div class="meta">편집 자동화 컨설팅<br>제출 ${fmt(r.created_at)}</div></div>
+  ${(r.answers||[]).map(s=>`<h2>${esc(s.t)}</h2><dl>${(s.items||[]).map(it=>`<div class="qa"><dt>${esc(it.q)}</dt><dd class="${it.a?'':'no'}">${it.a?esc(it.a):'답변 없음'}</dd></div>`).join('')}</dl>`).join('')}</article>`:''}</section></div>`;
+  document.title=r?`${r.name} 사전 설문`:'사전 설문 응답';
+}
+document.addEventListener('click',async e=>{
+  const it=e.target.closest('.item');
+  if(it){sel=it.dataset.id;history.replaceState(null,'','#'+sel);draw();scrollTo(0,0);return}
+  const id=e.target.id;
+  if(id==='bk'){sel=null;history.replaceState(null,'',location.pathname);draw()}
+  else if(id==='pdf')window.print();
+  else if(id==='del'){$('mtxt').textContent=rows.find(x=>x.id===sel).name+'님 응답을 삭제할까요? 되돌릴 수 없어요.';$('modal').classList.add('show')}
+  else if(id==='mno')$('modal').classList.remove('show');
+  else if(id==='myes'){$('modal').classList.remove('show');try{await api('survey_responses?id=eq.'+sel,{method:'DELETE'});rows=rows.filter(x=>x.id!==sel);sel=null;rows.length?draw():load()}catch(err){alert('삭제가 안 됐어요')}}
+  else if(id==='out'){keep(null);loginView()}
+});
+load();
+}
+</script>
+</body>
+</html>
