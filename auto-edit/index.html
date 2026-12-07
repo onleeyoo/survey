@@ -178,7 +178,7 @@ function qHTML(q){
     for(let i=0;i<n;i++)b+=`<div class="link"><input type="url" inputmode="url" data-t="${q.id}_${i}" placeholder="https://" value="${esc(S[q.id+'_'+i])}">${q.memo?`<input type="text" data-t="${q.id}_${i}m" placeholder="${esc(q.memo)}" value="${esc(S[q.id+'_'+i+'m'])}">`:''}</div>`;
     if(n<q.max)b+=`<button type="button" class="mini" data-more="${q.id}">+ 링크 하나 더</button>`;
   }else if(q.type==='status'){
-    b=`<div class="rows">${q.rows.map(([k,t,sm,cols,site])=>`<div class="row"><div class="rl">${esc(t)}${sm?`<small>${esc(sm)}</small>`:''}</div><div class="chips">${(cols||STATUS3).map(v=>chip(k,v,S[k]===v,'single')).join('')}</div>${site?`<input type="text" data-t="${k}_site" value="${esc(S[k+'_site'])}" placeholder="${esc(site)} (폴더에 모아뒀으면 그렇게 적어주세요)">`:''}</div>`).join('')}</div>`;
+    b=`<div class="rows">${q.rows.map(([k,t,sm,cols,site])=>`<div class="row"><div class="rl">${esc(t)}${sm?`<small>${esc(sm)}</small>`:''}</div><div class="chips">${(cols||STATUS3).map(v=>chip(k,v,S[k]===v,'single')).join('')}</div>${site?`<input type="text" data-t="${k}_site" value="${esc(S[k+'_site'])}" placeholder="${esc(site)}">`:''}</div>`).join('')}</div>`;
     if(q.id==='c6'&&S.c6p==='없음'&&S.c6f!=='준비됨'&&S.c6f!=='미팅 전까지 준비')b+=`<div class="warn">프로젝트 파일이 없으면 <b>완성본 영상</b>이 꼭 필요해요. 완성본만 있어도 스타일을 읽어서 맞춰드릴 수 있어요.</div>`;
   }
   return `<section class="q"><h2 class="ql">${q.num?`<span class="n">Q${q.num}</span>`:''}${esc(q.l)}${q.req?'<span class="req">필수</span>':''}</h2>${h}${b}</section>`;
