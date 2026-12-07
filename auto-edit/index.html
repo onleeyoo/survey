@@ -39,12 +39,12 @@ h1{font-size:clamp(30px,8vw,40px);line-height:1.12;font-weight:800;letter-spacin
 .hint{color:var(--sub);font-size:14.5px;margin:0 0 14px;white-space:pre-line}
 .sub{font-size:15px;font-weight:700;margin:18px 0 10px}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
-.chip{appearance:none;border:0;min-height:46px;padding:10px 18px;border-radius:999px;background:var(--chip);color:var(--chipink);font:700 16px/1.2 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .12s}
+.chip{position:relative;appearance:none;border:0;min-height:46px;padding:10px 18px;border-radius:999px;background:var(--chip);color:var(--chipink);font:700 16px/1.2 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .12s}
 .chip:active{transform:scale(.96)}
 .chip.on{background:var(--sel);color:var(--selink)}
-.chip .ck{width:20px;height:20px;border-radius:50%;background:var(--pink);display:none;place-items:center;flex:none}
+.chip .ck{position:absolute;top:-5px;right:-5px;width:20px;height:20px;border-radius:50%;background:var(--pink);display:none;place-items:center;box-shadow:0 0 0 2px var(--bg)}
 .chip.on .ck{display:grid}
-.chip .num{width:24px;height:24px;border-radius:50%;background:var(--pink);color:#131316;display:grid;place-items:center;font-size:13px;flex:none}
+.chip .num{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:var(--pink);color:#131316;display:grid;place-items:center;font-size:12px;box-shadow:0 0 0 2px var(--bg)}
 .flow{margin:12px 0 0;font-weight:700;font-size:15px;color:var(--ink);min-height:24px}
 .flow:empty::before{content:"눌러서 순서를 만들어 주세요";color:var(--sub);font-weight:500}
 .mini{appearance:none;border:0;background:none;color:var(--sub);font:600 14px inherit;text-decoration:underline;cursor:pointer;padding:8px 0;min-height:44px}
